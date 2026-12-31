@@ -340,7 +340,10 @@ const NormalModeCommands = {
       selectedInputIndex = Math.min(count, visibleInputs.length) - 1;
     }
 
-    const hints = visibleInputs.map((tuple) => {
+    const showQuickJumpBadges = visibleInputs.length > 1 &&
+      focusInputJumpModifiers.includes(Settings.get("focusInputJumpPrefix"));
+
+    const hints = visibleInputs.map((tuple, index) => {
       const hint = DomUtils.createElement("div");
       hint.className = "vimium-reset internal-vimium-input-hint vimiumInputHint";
 
@@ -349,6 +352,17 @@ const NormalModeCommands = {
       hint.style.top = (tuple.rect.top - 1) + globalThis.scrollY + "px";
       hint.style.width = tuple.rect.width + "px";
       hint.style.height = tuple.rect.height + "px";
+
+      if (showQuickJumpBadges && index < 10) {
+        const badge = DomUtils.createElement("span");
+        badge.className = "vimium-reset internal-vimium-input-hint-badge";
+        badge.textContent = index < 9 ? String(index + 1) : "0";
+        if (tuple.rect.height > 0) {
+          badge.style.fontSize = Math.max(10, Math.min(22, Math.floor(tuple.rect.height * 0.7))) +
+            "px";
+        }
+        hint.appendChild(badge);
+      }
 
       return hint;
     });
@@ -508,21 +522,63 @@ function findElementWithRelValue(value) {
   }
 }
 
+const focusInputJumpModifiers = ["ctrlKey", "altKey", "metaKey"];
+
+// Parses a quick-jump digit (1-9, 0) into a 0-based input index (0-9) when the configured
+// modifier is active, or returns null otherwise.
+function getFocusInputJumpIndex(event) {
+  const jumpPrefix = Settings.get("focusInputJumpPrefix");
+  if (!focusInputJumpModifiers.includes(jumpPrefix)) {
+    return null;
+  }
+  const matchesModifier = event[jumpPrefix] &&
+    !event.shiftKey &&
+    focusInputJumpModifiers.every((mod) => mod === jumpPrefix || !event[mod]);
+  if (!matchesModifier) {
+    return null;
+  }
+
+  let digit = null;
+  if (typeof event.code === "string") {
+    const codeMatch = event.code.match(/^(?:Digit|Numpad)([0-9])$/);
+    if (codeMatch) {
+      digit = codeMatch[1];
+    }
+  }
+  if (digit == null && typeof event.key === "string" && /^[0-9]$/.test(event.key)) {
+    digit = event.key;
+  }
+  if (digit == null) {
+    return null;
+  }
+  return digit === "0" ? 9 : Number(digit) - 1;
+}
+
 class FocusSelector extends Mode {
   constructor(hints, visibleInputs, selectedInputIndex) {
     super(...arguments);
+    this.hints = hints;
+    this.visibleInputs = visibleInputs;
+    this.selectedInputIndex = selectedInputIndex;
+
     super.init({
       name: "focus-selector",
       exitOnClick: true,
       keydown: (event) => {
         if (event.key === "Tab") {
-          hints[selectedInputIndex].classList.remove("internal-vimium-selected-input-hint");
-          selectedInputIndex += hints.length + (event.shiftKey ? -1 : 1);
-          selectedInputIndex %= hints.length;
-          hints[selectedInputIndex].classList.add("internal-vimium-selected-input-hint");
-          DomUtils.simulateSelect(visibleInputs[selectedInputIndex].element);
+          const nextIndex = (this.selectedInputIndex + hints.length + (event.shiftKey ? -1 : 1)) %
+            hints.length;
+          this.selectInput(nextIndex);
           return this.suppressEvent;
-        } else if (event.key !== "Shift") {
+        }
+        const jumpIndex = getFocusInputJumpIndex(event);
+        if (jumpIndex != null) {
+          if (jumpIndex < visibleInputs.length) {
+            this.selectInput(jumpIndex);
+          }
+          return this.suppressEvent;
+        }
+        if (!KeyboardUtils.isModifier(event)) {
           this.exit();
           // Give the new mode the opportunity to handle the event.
           return this.restartBubbling;
@@ -546,6 +602,13 @@ class FocusSelector extends Mode {
     } else {
       hints[selectedInputIndex].classList.add("internal-vimium-selected-input-hint");
     }
+  }
+
+  selectInput(newIndex) {
+    this.hints[this.selectedInputIndex].classList.remove("internal-vimium-selected-input-hint");
+    this.selectedInputIndex = newIndex;
+    this.hints[this.selectedInputIndex].classList.add("internal-vimium-selected-input-hint");
+    DomUtils.simulateSelect(this.visibleInputs[this.selectedInputIndex].element);
   }
 
   exit() {

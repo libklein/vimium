@@ -586,6 +586,15 @@ context("Input focus", () => {
     NormalModeCommands.focusInput(1);
     assert.isFalse(InsertMode.permanentInstance.isActive());
   });
+
+  should("jump between inputs using quick-jump shortcuts", () => {
+    const selector = NormalModeCommands.focusInput(1);
+    assert.equal("first", document.activeElement.id);
+    sendKeyboardEvent("2", "keydown", { code: "Digit2", ctrlKey: true });
+    assert.equal("third", document.activeElement.id);
+    assert.isTrue(selector.modeIsActive);
+    selector.exit();
+  });
 });
 
 // TODO: these find prev/next link tests could be refactored into unit tests which invoke a function

@@ -219,6 +219,22 @@ b: http://b.com/?q=%s description
           <bold>Modifier + [Number]</bold>
         </div>
 
+        <h2>Input quick-jump</h2>
+        <label class="boolean-label">
+          <span style="margin-right: 1em">Modifier key:</span>
+          <select name="focusInputJumpPrefix" type="select">
+            <option value="DISABLED">Disabled</option>
+            <option value="ctrlKey">Ctrl</option>
+            <option value="altKey">Alt</option>
+            <option value="metaKey">Command (Mac only)</option>
+          </select>
+        </label>
+        <div class="example">
+          Input quick-jump allows you to focus visible inputs using your keyboard during
+          <code>focusInput</code> (<code>gi</code>). The first 10 inputs are tagged with numbers
+          1-9 and 0 and can be focused by pressing <bold>Modifier + [Number]</bold>.
+        </div>
+
         <h2>Previous patterns</h2>
         <div>
           <input name="previousPatterns" type="text" />

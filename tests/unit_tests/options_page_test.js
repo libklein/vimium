@@ -18,6 +18,11 @@ context("options page", () => {
     assert.isTrue(Settings.defaultOptions.keyMappings.length > 0);
     assert.equal(Settings.defaultOptions.keyMappings, settings.keyMappings);
     assert.equal(settings.keyMappings, field.value);
+
+    const jumpField = optionsPage.getOptionEl("focusInputJumpPrefix");
+    assert.equal("ctrlKey", jumpField.value);
+    const values = Array.from(jumpField.options).map((o) => o.value);
+    assert.equal(["DISABLED", "ctrlKey", "altKey", "metaKey"], values);
   });
 
   should("show validation errors for invalid fields on save", async () => {

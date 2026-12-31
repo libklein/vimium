@@ -154,6 +154,31 @@ div.internal-vimium-selected-input-hint span {
   color: white !important;
 }
 
+span.internal-vimium-input-hint-badge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 16px;
+  padding: 0 4px;
+  background: linear-gradient(to bottom, #fff785 0%, #ffc542 100%);
+  border-right: solid 1px #c38a22;
+  color: #302505;
+  font-family: Helvetica, Arial, sans-serif;
+  font-weight: bold;
+  font-size: 12px;
+  line-height: 1;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+div.internal-vimium-selected-input-hint span.internal-vimium-input-hint-badge {
+  display: none;
+}
+
 div.vimium-highlighted-frame {
   position: fixed;
   top: 0px;

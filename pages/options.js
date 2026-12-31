@@ -25,6 +25,7 @@ const options = {
   userDefinedLinkHintCss: "string",
   waitForEnterForFilteredHints: "boolean",
   vomnibarJumpPrefix: "string",
+  focusInputJumpPrefix: "string",
 };
 
 export async function init() {
